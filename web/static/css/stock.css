@@ -1,0 +1,369 @@
+/* ════════════════════════════════════════════════════════════
+   Stock Analyzer — standalone page layout + Fresh theme
+   Extends style.css (TradingAgents design system)
+   ════════════════════════════════════════════════════════════ */
+
+/* ─── Standalone shell (no sidebar) ─── */
+body.stock-page {
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100vh;
+}
+
+body.stock-page #main,
+.stock-main {
+  margin-left: 0;
+  height: auto;
+  min-height: 100vh;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 1.5rem 1.75rem 2.5rem;
+}
+
+.stock-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.stock-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stock-brand-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  border-radius: 11px;
+  background: var(--accent-tint, var(--accent-glow));
+  border: 1px solid var(--border2);
+}
+
+.stock-brand h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0;
+  background: linear-gradient(135deg, var(--accent-bright, var(--accent)), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stock-brand p {
+  font-size: 0.82rem;
+  color: var(--text2, var(--text-dim));
+  margin: 0.15rem 0 0;
+}
+
+.stock-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hidden { display: none !important; }
+
+.flex2 { flex: 2; }
+
+/* ─── Empty state ─── */
+.stock-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  min-height: 360px;
+  color: var(--text2, var(--text-dim));
+}
+
+.stock-empty-icon {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  border-radius: 16px;
+  background: var(--accent-tint, var(--accent-glow));
+  border: 1px solid var(--border2);
+  margin-bottom: 1.25rem;
+}
+
+.stock-empty h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.stock-empty p {
+  max-width: 380px;
+  line-height: 1.55;
+  font-size: 0.9rem;
+}
+
+/* ─── Message feed level colors ─── */
+.message-feed-v2 .feed-entry.level-info    { border-left: 3px solid var(--accent); padding-left: 0.5rem; }
+.message-feed-v2 .feed-entry.level-success { border-left: 3px solid var(--success); padding-left: 0.5rem; }
+.message-feed-v2 .feed-entry.level-error   { border-left: 3px solid var(--danger); padding-left: 0.5rem; }
+.message-feed-v2 .feed-entry.level-warning { border-left: 3px solid var(--warn); padding-left: 0.5rem; }
+.message-feed-v2 .feed-entry.level-agent   { border-left: 3px solid var(--accent2, #7c3aed); padding-left: 0.5rem; }
+.message-feed-v2 .feed-entry.level-tool    { border-left: 3px solid var(--success); padding-left: 0.5rem; }
+
+.message-feed-v2 .feed-kind.info    { color: var(--accent); }
+.message-feed-v2 .feed-kind.success { color: var(--success); }
+.message-feed-v2 .feed-kind.error   { color: var(--danger); }
+.message-feed-v2 .feed-kind.warning { color: var(--warn); }
+.message-feed-v2 .feed-kind.agent   { color: var(--accent2, #a78bfa); }
+.message-feed-v2 .feed-kind.tool    { color: var(--success); }
+
+/* ─── Results ─── */
+.results-block { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.result-panel {
+  background: var(--bg-card, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  border-left: 4px solid var(--accent);
+}
+
+.result-panel.success { border-left-color: var(--success); }
+.result-panel.error   { border-left-color: var(--danger); }
+.result-panel.buy     { border-left-color: var(--success); }
+.result-panel.sell    { border-left-color: var(--danger); }
+
+.result-panel h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+}
+
+.result-panel p {
+  font-size: 0.88rem;
+  color: var(--text2, var(--text-dim));
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.result-panel p + p { margin-top: 0.35rem; }
+
+.badge-mode {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  margin-left: 0.35rem;
+}
+
+.badge-mode.live  { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+.badge-mode.paper { background: var(--accent-tint, var(--accent-glow)); color: var(--accent); }
+
+.execute-disclaimer {
+  font-size: 0.75rem;
+  color: var(--text3, var(--text-dim));
+  margin-top: 0.65rem;
+}
+
+.text-success { color: var(--success); font-weight: 600; }
+.text-error   { color: var(--danger); }
+
+.btn-block { width: 100%; justify-content: center; margin-top: 0.75rem; }
+
+.spinner-inline {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Fresh theme (default for stock analyzer) ─── */
+html[data-theme="fresh"] {
+  --bg:           #f4fbf9;
+  --bg2:          #ffffff;
+  --bg3:          #ecf8f5;
+  --bg-card:      #ffffff;
+  --surface:      #eef9f6;
+  --surface2:     #e2f3ef;
+  --surface3:     #d5ece6;
+  --border:       rgba(13, 148, 136, 0.12);
+  --border2:      rgba(13, 148, 136, 0.28);
+  --border3:      rgba(13, 148, 136, 0.45);
+  --accent:       #0d9488;
+  --accent-bright:#14b8a6;
+  --accent-soft:  rgba(13, 148, 136, 0.35);
+  --accent-tint:  rgba(13, 148, 136, 0.08);
+  --accent-glow:  rgba(13, 148, 136, 0.14);
+  --accent-glow-strong: rgba(13, 148, 136, 0.28);
+  --accent2:      #6366f1;
+  --accent2-glow: rgba(99, 102, 241, 0.14);
+  --danger:       #e11d48;
+  --warn:         #ea580c;
+  --success:      #059669;
+  --text:         #0f2926;
+  --text2:        #4b6b66;
+  --text3:        #7a9690;
+  --text-dim:     #5f7a75;
+  --shadow:       0 1px 3px rgba(15, 41, 38, 0.06), 0 6px 20px rgba(13, 148, 136, 0.06);
+}
+
+html[data-theme="fresh"] body.stock-page {
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 10% -5%, rgba(13, 148, 136, 0.12), transparent),
+    radial-gradient(ellipse 50% 35% at 95% 0%, rgba(99, 102, 241, 0.08), transparent);
+  color: var(--text);
+}
+
+html[data-theme="fresh"] input,
+html[data-theme="fresh"] select,
+html[data-theme="fresh"] textarea {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--border2);
+}
+
+html[data-theme="fresh"] .form-card,
+html[data-theme="fresh"] .pipeline-card,
+html[data-theme="fresh"] .output-tabs-card,
+html[data-theme="fresh"] .result-panel {
+  background: #ffffff;
+  box-shadow: var(--shadow);
+  border-color: var(--border);
+  border-radius: 14px;
+}
+
+html[data-theme="fresh"] .nav-btn.active,
+html[data-theme="fresh"] .seg-btn.active {
+  background: rgba(13, 148, 136, 0.1);
+  color: var(--accent);
+}
+
+html[data-theme="fresh"] .analyst-card-v2.checked {
+  border-color: var(--accent);
+  background: rgba(13, 148, 136, 0.05);
+}
+
+html[data-theme="fresh"] .btn-primary {
+  background: linear-gradient(135deg, var(--accent), #0f766e);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25);
+}
+
+html[data-theme="fresh"] .btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 20px rgba(13, 148, 136, 0.32);
+}
+
+html[data-theme="fresh"] .progress-fill,
+html[data-theme="fresh"] .stage-bar-fill {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+html[data-theme="fresh"] .stock-brand-icon {
+  background: rgba(13, 148, 136, 0.1);
+}
+
+html[data-theme="fresh"] .theme-dot[data-theme="fresh"].active {
+  background: #14b8a6;
+  border-color: #14b8a6;
+}
+
+/* Fresh dark mode */
+html[data-theme="fresh-dark"] {
+  --bg:           #0a1211;
+  --bg2:          #101a18;
+  --bg3:          #152220;
+  --bg-card:      #121f1d;
+  --surface:      #1a2b28;
+  --surface2:     #223632;
+  --surface3:     #2a423d;
+  --border:       rgba(45, 212, 191, 0.1);
+  --border2:      rgba(45, 212, 191, 0.22);
+  --border3:      rgba(45, 212, 191, 0.38);
+  --accent:       #2dd4bf;
+  --accent-bright:#5eead4;
+  --accent-soft:  rgba(45, 212, 191, 0.35);
+  --accent-tint:  rgba(45, 212, 191, 0.1);
+  --accent-glow:  rgba(45, 212, 191, 0.16);
+  --accent-glow-strong: rgba(45, 212, 191, 0.3);
+  --accent2:      #818cf8;
+  --accent2-glow: rgba(129, 140, 248, 0.18);
+  --danger:       #fb7185;
+  --warn:         #fb923c;
+  --success:      #34d399;
+  --text:         #ecfdf5;
+  --text2:        #94b8b0;
+  --text3:        #5f7a75;
+  --text-dim:     #6b8f88;
+  --shadow:       0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="fresh-dark"] body.stock-page {
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 10% -5%, rgba(45, 212, 191, 0.07), transparent),
+    radial-gradient(ellipse 50% 35% at 95% 0%, rgba(129, 140, 248, 0.06), transparent);
+}
+
+html[data-theme="fresh-dark"] input,
+html[data-theme="fresh-dark"] select,
+html[data-theme="fresh-dark"] textarea {
+  background: var(--bg3);
+  color: var(--text);
+  border-color: var(--border2);
+}
+
+html[data-theme="fresh-dark"] .form-card,
+html[data-theme="fresh-dark"] .pipeline-card,
+html[data-theme="fresh-dark"] .output-tabs-card,
+html[data-theme="fresh-dark"] .result-panel {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+
+html[data-theme="fresh-dark"] .btn-primary {
+  background: linear-gradient(135deg, #14b8a6, #0d9488);
+  box-shadow: 0 4px 18px rgba(45, 212, 191, 0.2);
+}
+
+html[data-theme="fresh-dark"] .theme-dot[data-theme="fresh-dark"].active {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+}
+
+.theme-dot[data-theme="fresh"]     { background: #14b8a6; }
+.theme-dot[data-theme="fresh-dark"] { background: #0f2926; border-color: #2dd4bf; }
+
+@media (max-width: 600px) {
+  .stock-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stock-main {
+    padding: 1rem;
+  }
+}

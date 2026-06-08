@@ -7,7 +7,7 @@ _OPENAI_COMPATIBLE = (
     "openai", "xai", "deepseek",
     "qwen", "qwen-cn",
     "glm", "glm-cn",
-    "minimax", "minimax-cn",
+    "minimax", "minimax-cn", "nim",
     "ollama", "openrouter",
 )
 

@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Analyzer</title>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Consolas, monospace;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --transition: 0.2s ease;
+
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-muted: rgba(37, 99, 235, 0.12);
+            --success: #16a34a;
+            --error: #dc2626;
+            --warning: #d97706;
+            --info: #0284c7;
+
+            --bg-base: #f1f5f9;
+            --bg-elevated: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-input: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 8px 32px rgba(15, 23, 42, 0.12);
+            --header-text: #ffffff;
+            --gradient-start: #1e40af;
+            --gradient-end: #7c3aed;
+            --scrollbar: #cbd5e1;
+            --scrollbar-hover: #94a3b8;
+
+            --msg-info-bg: #eff6ff;
+            --msg-info-text: #1d4ed8;
+            --msg-success-bg: #f0fdf4;
+            --msg-success-text: #15803d;
+            --msg-error-bg: #fef2f2;
+            --msg-error-text: #b91c1c;
+            --msg-warning-bg: #fffbeb;
+            --msg-warning-text: #b45309;
+            --msg-agent-bg: #faf5ff;
+            --msg-agent-text: #6b21a8;
+            --msg-agent-border: #9333ea;
+            --msg-tool-bg: #ecfdf5;
+            --msg-tool-text: #047857;
+            --msg-tool-border: #16a34a;
+            --badge-live-bg: #fef2f2;
+            --badge-live-text: #b91c1c;
+            --badge-paper-bg: #eff6ff;
+            --badge-paper-text: #1d4ed8;
+        }
+
+        [data-theme="dark"] {
+            --accent: #60a5fa;
+            --accent-hover: #93c5fd;
+            --accent-muted: rgba(96, 165, 250, 0.15);
+            --success: #4ade80;
+            --error: #f87171;
+            --warning: #fbbf24;
+            --info: #38bdf8;
+
+            --bg-base: #0b1120;
+            --bg-elevated: #151e32;
+            --bg-subtle: #1a2332;
+            --bg-input: #0f1729;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #2a3548;
+            --border-strong: #3d4f6f;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --header-text: #f1f5f9;
+            --gradient-start: #1e3a5f;
+            --gradient-end: #4c1d95;
+            --scrollbar: #334155;
+            --scrollbar-hover: #475569;
+
+            --msg-info-bg: rgba(37, 99, 235, 0.15);
+            --msg-info-text: #93c5fd;
+            --msg-success-bg: rgba(22, 163, 74, 0.15);
+            --msg-success-text: #86efac;
+            --msg-error-bg: rgba(220, 38, 38, 0.15);
+            --msg-error-text: #fca5a5;
+            --msg-warning-bg: rgba(217, 119, 6, 0.15);
+            --msg-warning-text: #fcd34d;
+            --msg-agent-bg: rgba(147, 51, 234, 0.12);
+            --msg-agent-text: #d8b4fe;
+            --msg-agent-border: #a855f7;
+            --msg-tool-bg: rgba(22, 163, 74, 0.12);
+            --msg-tool-text: #6ee7b7;
+            --msg-tool-border: #34d399;
+            --badge-live-bg: rgba(220, 38, 38, 0.2);
+            --badge-live-text: #fca5a5;
+            --badge-paper-bg: rgba(37, 99, 235, 0.2);
+            --badge-paper-text: #93c5fd;
+        }
+
+        html {
+            color-scheme: light;
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-base);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(37, 99, 235, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 0%, rgba(124, 58, 237, 0.1), transparent);
+            min-height: 100vh;
+            padding: 24px;
+            color: var(--text-primary);
+            transition: background-color var(--transition), color var(--transition);
+        }
+
+        [data-theme="dark"] body {
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(37, 99, 235, 0.08), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 0%, rgba(124, 58, 237, 0.06), transparent);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            gap: 16px;
+        }
+
+        .header-brand {
+            flex: 1;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .theme-toggle svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .theme-toggle .icon-sun { display: none; }
+        .theme-toggle .icon-moon { display: block; }
+
+        [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+        [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+        /* Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            transition: background-color var(--transition), border-color var(--transition);
+        }
+
+        .sidebar {
+            padding: 24px;
+            position: sticky;
+            top: 24px;
+        }
+
+        .sidebar h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .content {
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            min-height: 480px;
+        }
+
+        .content.hidden {
+            display: none;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-muted);
+        }
+
+        .form-group input[type="date"] {
+            cursor: pointer;
+        }
+
+        .form-group input[type="range"] {
+            padding: 0;
+            accent-color: var(--accent);
+        }
+
+        .form-hint {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-group--compact {
+            max-width: 260px;
+            margin-top: 12px;
+        }
+
+        /* Analysts */
+        .analyst-group {
+            margin: 20px 0;
+        }
+
+        .analyst-group h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .analyst-hint {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .checkbox-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            grid-template-rows: auto auto;
+            gap: 2px 10px;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            transition: background-color var(--transition), border-color var(--transition);
+        }
+
+        .checkbox-item:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            grid-row: 1 / 3;
+            align-self: center;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+        }
+
+        .checkbox-description {
+            grid-column: 2;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .checkbox-item--plain {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border: none;
+        }
+
+        .checkbox-item--plain:hover {
+            background: transparent;
+        }
+
+        .checkbox-item--plain input {
+            grid-row: auto;
+            margin-right: 10px;
+        }
+
+        /* Advanced */
+        .advanced-toggle {
+            background: var(--bg-subtle);
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 16px 0;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            user-select: none;
+            transition: background-color var(--transition);
+        }
+
+        .advanced-toggle:hover {
+            background: var(--accent-muted);
+        }
+
+        .advanced-toggle-icon {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            transition: transform var(--transition);
+        }
+
+        .advanced-options.show + .advanced-toggle .advanced-toggle-icon,
+        .advanced-toggle[aria-expanded="true"] .advanced-toggle-icon {
+            transform: rotate(90deg);
+        }
+
+        .advanced-options {
+            display: none;
+            margin-top: 4px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .advanced-options.show {
+            display: block;
+        }
+
+        /* Buttons */
+        .button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .button-primary {
+            background: var(--accent);
+            color: #ffffff;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .button-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .button-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .button-secondary:hover {
+            border-color: var(--border-strong);
+        }
+
+        .button--narrow {
+            max-width: 260px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 80px 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state-icon {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-muted);
+            border-radius: var(--radius-lg);
+            font-size: 1.75rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 360px;
+        }
+
+        /* Progress */
+        .progress-container {
+            margin-bottom: 28px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            gap: 12px;
+        }
+
+        .progress-header h3 {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-status-label {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--gradient-end));
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.success {
+            background: linear-gradient(90deg, var(--success), #059669);
+        }
+
+        .progress-fill.error {
+            background: linear-gradient(90deg, var(--error), var(--warning));
+        }
+
+        /* Messages */
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+        }
+
+        .messages-container {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            max-height: 520px;
+            overflow-y: auto;
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+        }
+
+        .message {
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .message:last-child {
+            margin-bottom: 0;
+        }
+
+        .message.info    { background: var(--msg-info-bg);    color: var(--msg-info-text); }
+        .message.success { background: var(--msg-success-bg); color: var(--msg-success-text); }
+        .message.error   { background: var(--msg-error-bg);   color: var(--msg-error-text); }
+        .message.warning { background: var(--msg-warning-bg); color: var(--msg-warning-text); }
+
+        .message.agent {
+            background: var(--msg-agent-bg);
+            color: var(--msg-agent-text);
+            border-left: 3px solid var(--msg-agent-border);
+            display: block;
+        }
+
+        .message.tool {
+            background: var(--msg-tool-bg);
+            color: var(--msg-tool-text);
+            border-left: 3px solid var(--msg-tool-border);
+            display: block;
+        }
+
+        .message.agent .message-text,
+        .message.tool .message-text {
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .message-icon {
+            font-weight: bold;
+            min-width: 18px;
+            flex-shrink: 0;
+        }
+
+        .message-text {
+            flex: 1;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-left: auto;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Results */
+        .results-section {
+            margin-top: 28px;
+            padding-top: 28px;
+            border-top: 1px solid var(--border);
+        }
+
+        .results-section.hidden {
+            display: none;
+        }
+
+        .results-section h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .result-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+        }
+
+        .result-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-card.success { border-left-color: var(--success); }
+        .result-card.error   { border-left-color: var(--error); }
+        .result-card.buy     { border-left-color: var(--success); }
+        .result-card.sell    { border-left-color: var(--error); }
+
+        .result-card h3 {
+            margin-bottom: 10px;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .result-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .result-card p + p {
+            margin-top: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.75rem;
+            vertical-align: middle;
+        }
+
+        .badge--live  { background: var(--badge-live-bg);  color: var(--badge-live-text); }
+        .badge--paper { background: var(--badge-paper-bg); color: var(--badge-paper-text); }
+
+        .execute-disclaimer {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        .execute-result {
+            margin-top: 10px;
+        }
+
+        .text-success { color: var(--success); font-weight: 600; }
+        .text-error   { color: var(--error); }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar */
+        .messages-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb {
+            background: var(--scrollbar);
+            border-radius: 999px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-hover);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header h1 { font-size: 1.5rem; }
+
+            .sidebar,
+            .content { padding: 20px; }
+
+            .button { padding: 10px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-brand">
+                <h1>Jackson</h1>
+                <p>Financial Agentic Analyzer</p>
+            </div>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+                <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+                <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+                <span class="theme-label">Dark</span>
+            </button>
+        </header>
+
+        <div class="main-grid">
+            <aside class="sidebar card">
+                <h2>Analysis Configuration</h2>
+
+                <form id="analysisForm">
+                    <div class="form-group">
+                        <label for="ticker">Stock Ticker *</label>
+                        <input type="text" id="ticker" placeholder="e.g., AAPL, NVDA, 0700.HK" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="analysisDate">Analysis Date *</label>
+                        <input type="date" id="analysisDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="llmProvider">LLM Provider</label>
+                        <select id="llmProvider">
+                            <option value="">Auto (from ENV)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="deepThinkModel">Deep Thinking Model</label>
+                        <select id="deepThinkModel">
+                            <option value="">Auto (from ENV)</option>
+                        </select>
+                    </div>
+
+                    <div class="analyst-group">
+                        <h3>Select Analysts</h3>
+                        <p class="analyst-hint">
+                            Fewer analysts means fewer LLM calls. Add more for deeper analysis if your provider's rate limit allows.
+                        </p>
+                        <div id="analystsList"></div>
+                    </div>
+
+                    <div class="advanced-toggle" id="advancedToggle" role="button" tabindex="0" aria-expanded="false">
+                        <span>Advanced Options</span>
+                        <span class="advanced-toggle-icon" id="advancedToggleIcon">▶</span>
+                    </div>
+
+                    <div class="advanced-options" id="advancedOptions">
+                        <div class="form-group">
+                            <label for="temperature">Temperature (0.0 – 1.0)</label>
+                            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7">
+                            <div class="form-hint">Value: <span id="tempValue">0.7</span></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="debateRounds">Debate Rounds</label>
+                            <input type="number" id="debateRounds" min="1" max="5" value="2">
+                        </div>
+
+                        <div class="checkbox-item checkbox-item--plain">
+                            <input type="checkbox" id="checkpointEnabled">
+                            <label for="checkpointEnabled">Enable Checkpoint Resume</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="button button-primary" id="submitBtn">
+                        <span class="spinner" style="display: none;" id="spinner"></span>
+                        <span id="submitText">Start Analysis</span>
+                    </button>
+                </form>
+            </aside>
+
+            <main class="content card" id="emptyState">
+                <div class="empty-state">
+                    <div class="empty-state-icon" aria-hidden="true">📊</div>
+                    <h2>Ready to Analyze</h2>
+                    <p>
+                        Configure your analysis on the left and click <strong>Start Analysis</strong>.
+                        Real-time updates will appear here as agents work.
+                    </p>
+                </div>
+            </main>
+
+            <main class="content card hidden" id="analysisContent">
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <h3 id="progressTitle">Analysis Progress</h3>
+                        <div class="progress-meta">
+                            <span id="progressPercent">0%</span>
+                            <span id="progressStatus" class="progress-status-label"></span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="section-title">Agent Activity</h3>
+                    <div class="messages-container" id="messagesContainer"></div>
+                </div>
+
+                <section class="results-section hidden" id="resultsSection">
+                    <h2>Analysis Results</h2>
+                    <div id="resultsContainer"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let appState = {
+            config: null,
+            currentAnalysisId: null,
+            ws: null,
+            messageCount: 0,
+        };
+
+        // ====================================================================
+        // Theme
+        // ====================================================================
+
+        function initTheme() {
+            const saved = localStorage.getItem("strattonoak-theme");
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const theme = saved || (prefersDark ? "dark" : "light");
+            setTheme(theme);
+
+            document.getElementById("themeToggle").addEventListener("click", () => {
+                const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+                setTheme(next);
+                localStorage.setItem("strattonoak-theme", next);
+            });
+        }
+
+        function setTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            const label = document.querySelector(".theme-label");
+            if (label) label.textContent = theme === "dark" ? "Light" : "Dark";
+        }
+
+        // ====================================================================
+        // Initialization
+        // ====================================================================
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            initTheme();
+
+            const today = new Date().toISOString().split("T")[0];
+            document.getElementById("analysisDate").value = today;
+
+            await loadConfig();
+
+            document.getElementById("analysisForm").addEventListener("submit", handleSubmit);
+            document.getElementById("temperature").addEventListener("input", (e) => {
+                document.getElementById("tempValue").textContent = e.target.value;
+            });
+
+            const advToggle = document.getElementById("advancedToggle");
+            advToggle.addEventListener("click", toggleAdvanced);
+            advToggle.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleAdvanced();
+                }
+            });
+        });
+
+        // ====================================================================
+        // Configuration Loading
+        // ====================================================================
+
+        async function loadConfig() {
+            try {
+                const response = await fetch("/api/config");
+                const data = await response.json();
+                appState.config = data;
+
+                const providerSelect = document.getElementById("llmProvider");
+                const keyStatus = data.provider_key_status || {};
+                Object.entries(data.providers).forEach(([key, name]) => {
+                    const option = document.createElement("option");
+                    option.value = key;
+                    const status = keyStatus[key];
+                    let badge = "";
+                    if (status) {
+                        if (!status.required) badge = " — no key needed";
+                        else badge = status.configured ? " ✓ key set" : " ✗ no key";
+                    }
+                    option.textContent = name + badge;
+                    providerSelect.appendChild(option);
+                });
+
+                const DEFAULT_ANALYSTS = ["market", "news"];
+                const analystsList = document.getElementById("analystsList");
+                data.analysts.forEach((analyst) => {
+                    const div = document.createElement("div");
+                    div.className = "checkbox-item";
+                    const checked = DEFAULT_ANALYSTS.includes(analyst.id) ? "checked" : "";
+                    div.innerHTML = `
+                        <input type="checkbox" id="analyst_${analyst.id}" name="analysts" value="${analyst.id}" ${checked}>
+                        <label for="analyst_${analyst.id}">${analyst.name}</label>
+                        <div class="checkbox-description">${analyst.description}</div>
+                    `;
+                    analystsList.appendChild(div);
+                });
+
+                providerSelect.addEventListener("change", updateModelsForProvider);
+                updateModelsForProvider();
+
+                if (data.default_config) {
+                    document.getElementById("temperature").value = data.default_config.temperature || 0.7;
+                    document.getElementById("debateRounds").value = 1;
+                    document.getElementById("tempValue").textContent = data.default_config.temperature || 0.7;
+                }
+
+                const defaultProvider = (data.default_config || {}).llm_provider || "";
+                const defaultHasKey = keyStatus[defaultProvider] &&
+                    (keyStatus[defaultProvider].configured || !keyStatus[defaultProvider].required);
+                if (defaultProvider && defaultHasKey) {
+                    providerSelect.value = defaultProvider;
+                } else {
+                    const firstConfigured = Object.keys(keyStatus).find(
+                        (p) => keyStatus[p].configured || !keyStatus[p].required
+                    );
+                    providerSelect.value = firstConfigured || defaultProvider || "";
+                }
+                updateModelsForProvider();
+            } catch (error) {
+                console.error("Failed to load config:", error);
+            }
+        }
+
+        function updateModelsForProvider() {
+            const provider = document.getElementById("llmProvider").value;
+            const models = appState.config.models_by_provider[provider] || [];
+
+            const deepModelSelect = document.getElementById("deepThinkModel");
+            const currentValue = deepModelSelect.value;
+
+            deepModelSelect.innerHTML = '<option value="">Auto (from ENV)</option>';
+            models.forEach((model) => {
+                const option = document.createElement("option");
+                option.value = model.id;
+                option.textContent = model.name;
+                deepModelSelect.appendChild(option);
+            });
+
+            if (currentValue && models.some((m) => m.id === currentValue)) {
+                deepModelSelect.value = currentValue;
+            }
+        }
+
+        // ====================================================================
+        // Form Handling
+        // ====================================================================
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+
+            const ticker = document.getElementById("ticker").value.trim().toUpperCase();
+            const date = document.getElementById("analysisDate").value;
+            const llmProvider = document.getElementById("llmProvider").value;
+            const deepThinkModel = document.getElementById("deepThinkModel").value;
+            const temperature = parseFloat(document.getElementById("temperature").value);
+            const debateRounds = parseInt(document.getElementById("debateRounds").value);
+            const checkpointEnabled = document.getElementById("checkpointEnabled").checked;
+
+            const analysts = Array.from(document.querySelectorAll('input[name="analysts"]:checked')).map(
+                (el) => el.value
+            );
+
+            if (!ticker || !date) {
+                alert("Please fill in all required fields");
+                return;
+            }
+
+            if (analysts.length === 0) {
+                alert("Please select at least one analyst");
+                return;
+            }
+
+            const config = {};
+            if (llmProvider) config.llm_provider = llmProvider;
+            if (deepThinkModel) config.deep_think_llm = deepThinkModel;
+            config.temperature = temperature;
+            config.max_debate_rounds = debateRounds;
+            config.checkpoint_enabled = checkpointEnabled;
+
+            const submitBtn = document.getElementById("submitBtn");
+            submitBtn.disabled = true;
+            document.getElementById("spinner").style.display = "inline-block";
+
+            try {
+                const response = await fetch("/api/analyze/start", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ticker, date, config, analysts }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+
+                const result = await response.json();
+                appState.currentAnalysisId = result.analysis_id;
+
+                showAnalysisView(ticker, date);
+                connectWebSocket();
+            } catch (error) {
+                alert(`Error starting analysis: ${error.message}`);
+                submitBtn.disabled = false;
+                document.getElementById("spinner").style.display = "none";
+            }
+        }
+
+        function toggleAdvanced() {
+            const options = document.getElementById("advancedOptions");
+            const toggle = document.getElementById("advancedToggle");
+            const icon = document.getElementById("advancedToggleIcon");
+            const isOpen = options.classList.toggle("show");
+            toggle.setAttribute("aria-expanded", isOpen);
+            icon.textContent = isOpen ? "▼" : "▶";
+        }
+
+        // ====================================================================
+        // UI Management
+        // ====================================================================
+
+        function showAnalysisView(ticker, date) {
+            document.getElementById("emptyState").classList.add("hidden");
+            document.getElementById("analysisContent").classList.remove("hidden");
+            document.getElementById("progressTitle").textContent = `${ticker} — ${date}`;
+            document.getElementById("messagesContainer").innerHTML = "";
+            appState.messageCount = 0;
+        }
+
+        function addMessage(level, content) {
+            const container = document.getElementById("messagesContainer");
+            const div = document.createElement("div");
+            div.className = `message ${level}`;
+
+            const time = new Date().toLocaleTimeString();
+            const icons = {
+                info: "ℹ",
+                success: "✓",
+                error: "✕",
+                warning: "⚠",
+                agent: "🧠",
+                tool: "🔧",
+            };
+
+            div.innerHTML = `
+                <span class="message-icon">${icons[level] || "•"}</span>
+                <span class="message-text">${escapeHtml(content)}</span>
+                <span class="message-time">${time}</span>
+            `;
+
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            appState.messageCount++;
+        }
+
+        function updateProgress(progress, status) {
+            const fill = document.getElementById("progressFill");
+            fill.style.width = progress + "%";
+            document.getElementById("progressPercent").textContent = progress + "%";
+
+            let statusText = "";
+            let fillClass = "";
+
+            if (status === "completed") {
+                statusText = "✓ Completed";
+                fillClass = "success";
+            } else if (status === "failed") {
+                statusText = "✕ Failed";
+                fillClass = "error";
+            } else if (status === "running") {
+                statusText = "⟳ Running";
+            }
+
+            if (statusText) {
+                document.getElementById("progressStatus").textContent = statusText;
+            }
+
+            fill.className = "progress-fill " + fillClass;
+        }
+
+        function displayResults(result, error, proposedOrder, orderResult) {
+            const resultsSection = document.getElementById("resultsSection");
+            const resultsContainer = document.getElementById("resultsContainer");
+            resultsContainer.innerHTML = "";
+
+            if (error) {
+                resultsContainer.innerHTML = `
+                    <div class="result-card error">
+                        <h3>Analysis Failed</h3>
+                        <p>${escapeHtml(error)}</p>
+                    </div>
+                `;
+            } else if (result) {
+                const rating = result.rating || result.decision || "—";
+                resultsContainer.innerHTML = `
+                    <div class="result-card success">
+                        <h3>Trading Decision</h3>
+                        <p><strong>Ticker:</strong> ${escapeHtml(result.ticker)}</p>
+                        <p><strong>Date:</strong> ${escapeHtml(result.date)}</p>
+                        <p><strong>Rating:</strong> ${escapeHtml(String(rating))}</p>
+                    </div>
+                `;
+                renderExecutionPanel(resultsContainer, result, proposedOrder, orderResult);
+            }
+
+            resultsSection.classList.remove("hidden");
+        }
+
+        function renderExecutionPanel(container, result, proposedOrder, orderResult) {
+            if (orderResult) {
+                const div = document.createElement("div");
+                div.className = "result-card success";
+                div.innerHTML = `
+                    <h3>Order Placed</h3>
+                    <p><strong>${escapeHtml(orderResult.side.toUpperCase())} ${escapeHtml(orderResult.symbol)}</strong>
+                       — status: ${escapeHtml(String(orderResult.status))}</p>
+                    <p>Order ID: ${escapeHtml(String(orderResult.id))}</p>
+                `;
+                container.appendChild(div);
+                return;
+            }
+
+            if (!proposedOrder) {
+                const action = (result.action || "hold").toLowerCase();
+                if (action === "hold") {
+                    const div = document.createElement("div");
+                    div.className = "result-card";
+                    div.innerHTML = `<h3>No Trade</h3><p>The decision is Hold — no order proposed.</p>`;
+                    container.appendChild(div);
+                }
+                return;
+            }
+
+            const side = proposedOrder.side.toUpperCase();
+            const mode = proposedOrder.mode || "live";
+            const div = document.createElement("div");
+            div.className = `result-card ${side === "BUY" ? "buy" : "sell"}`;
+            div.innerHTML = `
+                <h3>${side === "BUY" ? "🟢" : "🔴"} Proposed Order — confirmation required</h3>
+                <p>
+                    <strong>${side} ${escapeHtml(proposedOrder.symbol)}</strong>
+                    (rating: ${escapeHtml(proposedOrder.rating)})
+                    <span class="badge badge--${mode === "live" ? "live" : "paper"}">${mode.toUpperCase()}</span>
+                </p>
+                <div class="form-group form-group--compact">
+                    <label for="orderNotional">Order amount (USD)</label>
+                    <input type="number" id="orderNotional" min="1" step="1" value="100">
+                </div>
+                <button class="button button-primary button--narrow" id="executeBtn">
+                    <span class="spinner" style="display:none;" id="executeSpinner"></span>
+                    <span id="executeBtnText">Approve &amp; place ${side} order</span>
+                </button>
+                <p class="execute-disclaimer">
+                    ${mode === "live"
+                        ? "⚠ This places a REAL order with real money on your Alpaca account."
+                        : "Paper account — no real money at risk."}
+                </p>
+                <div class="execute-result" id="executeResult"></div>
+            `;
+            container.appendChild(div);
+
+            document.getElementById("executeBtn").addEventListener("click", () => executeOrder(side));
+        }
+
+        async function executeOrder(side) {
+            const btn = document.getElementById("executeBtn");
+            const spinner = document.getElementById("executeSpinner");
+            const resultEl = document.getElementById("executeResult");
+            const notional = parseFloat(document.getElementById("orderNotional").value);
+
+            if (!notional || notional <= 0) {
+                resultEl.innerHTML = `<span class="text-error">Enter a valid USD amount.</span>`;
+                return;
+            }
+            if (side === "BUY" || side === "SELL") {
+                if (!confirm(`Confirm: place a ${side} order for $${notional}? This is a real-money action.`)) {
+                    return;
+                }
+            }
+
+            btn.disabled = true;
+            spinner.style.display = "inline-block";
+            try {
+                const resp = await fetch(`/api/analyze/${appState.currentAnalysisId}/execute`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ notional }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    throw new Error(data.detail || "Order failed");
+                }
+                resultEl.innerHTML = `<span class="text-success">
+                    Order ${escapeHtml(String(data.order.status))} —
+                    ${escapeHtml(data.order.side.toUpperCase())} ${escapeHtml(data.order.symbol)}
+                    (id ${escapeHtml(String(data.order.id))})</span>`;
+                addMessage("success", `Order placed: ${data.order.side.toUpperCase()} ${data.order.symbol}`);
+                btn.style.display = "none";
+            } catch (e) {
+                resultEl.innerHTML = `<span class="text-error">${escapeHtml(e.message)}</span>`;
+                btn.disabled = false;
+                spinner.style.display = "none";
+            }
+        }
+
+        // ====================================================================
+        // WebSocket Connection
+        // ====================================================================
+
+        function connectWebSocket() {
+            if (!appState.currentAnalysisId) return;
+
+            const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+            const wsUrl = `${protocol}//${window.location.host}/ws/analyze/${appState.currentAnalysisId}`;
+
+            appState.ws = new WebSocket(wsUrl);
+
+            appState.ws.onopen = () => {
+                console.log("WebSocket connected");
+            };
+
+            appState.ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+
+                switch (data.type) {
+                    case "status":
+                        updateProgress(10, "running");
+                        addMessage("info", `Starting analysis for ${data.data.ticker}...`);
+                        break;
+
+                    case "message":
+                        addMessage(data.data.level, data.data.content);
+                        break;
+
+                    case "progress":
+                        updateProgress(data.data.progress, data.data.status);
+                        break;
+
+                    case "complete":
+                        appState.ws.close();
+                        updateProgress(
+                            data.data.status === "completed" ? 100 : 0,
+                            data.data.status
+                        );
+                        displayResults(
+                            data.data.result,
+                            data.data.error,
+                            data.data.proposed_order,
+                            data.data.order_result
+                        );
+                        break;
+                }
+            };
+
+            appState.ws.onerror = (error) => {
+                console.error("WebSocket error:", error);
+                addMessage("error", "Connection error — refresh page to retry");
+            };
+
+            appState.ws.onclose = () => {
+                console.log("WebSocket closed");
+            };
+        }
+
+        // ====================================================================
+        // Utilities
+        // ====================================================================
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

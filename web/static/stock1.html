@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="fresh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jackson — Stock Analyzer</title>
+    <meta name="description" content="Multi-agent LLM stock analysis">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/stock.css">
+</head>
+<body class="stock-page">
+    <main class="stock-main">
+        <header class="stock-topbar">
+            <div class="stock-brand">
+                <div class="stock-brand-icon" aria-hidden="true">📈</div>
+                <div>
+                    <h1>Jackson</h1>
+                    <p>Financial Agentic Analyzer</p>
+                </div>
+            </div>
+            <div class="stock-topbar-actions">
+                <button class="theme-picker" id="theme-picker" type="button" title="Switch theme">
+                    <span class="theme-dot active" data-theme="fresh" title="Fresh (light)"></span>
+                    <span class="theme-dot" data-theme="fresh-dark" title="Fresh (dark)"></span>
+                    <span class="theme-dot" data-theme="terminal" title="Terminal"></span>
+                    <span class="theme-dot" data-theme="modern" title="Modern"></span>
+                    <span class="theme-dot" data-theme="bloomberg" title="Bloomberg"></span>
+                </button>
+            </div>
+        </header>
+
+        <div class="panel-header">
+            <div>
+                <h1>Market Analysis</h1>
+                <p class="panel-sub">Configure a ticker, pick your analysts, then run a multi-agent debate.</p>
+            </div>
+        </div>
+
+        <div class="analyze-grid-v2">
+            <!-- Form column -->
+            <aside class="form-column">
+                <form id="analysisForm">
+                    <div class="form-card">
+                        <div class="form-card-head">
+                            <span class="form-card-num">1</span>
+                            <div>
+                                <h2 class="form-card-title">What to analyze</h2>
+                                <p class="form-card-sub">Ticker symbol and analysis date.</p>
+                            </div>
+                        </div>
+                        <div class="form-card-body">
+                            <div class="form-row tight">
+                                <div class="form-group flex2">
+                                    <label for="ticker">Ticker symbol *</label>
+                                    <input type="text" id="ticker" class="input-lg"
+                                           placeholder="AAPL  NVDA  0700.HK" required>
+                                </div>
+                                <div class="form-group flex1">
+                                    <label for="analysisDate">Analysis date *</label>
+                                    <input type="date" id="analysisDate" class="input-lg" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <div class="form-card-head">
+                            <span class="form-card-num">2</span>
+                            <div>
+                                <h2 class="form-card-title">Model settings</h2>
+                                <p class="form-card-sub">LLM provider and deep-thinking model.</p>
+                            </div>
+                        </div>
+                        <div class="form-card-body">
+                            <div class="form-group">
+                                <label for="llmProvider">LLM Provider</label>
+                                <select id="llmProvider">
+                                    <option value="">Auto (from ENV)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="deepThinkModel">Deep Thinking Model</label>
+                                <select id="deepThinkModel">
+                                    <option value="">Auto (from ENV)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <div class="form-card-head">
+                            <span class="form-card-num">3</span>
+                            <div>
+                                <h2 class="form-card-title">Analyst team</h2>
+                                <p class="form-card-sub">Tap each card to toggle. Fewer analysts = fewer LLM calls.</p>
+                            </div>
+                            <div class="form-card-meta" id="analyst-count-badge">0/0</div>
+                        </div>
+                        <div class="form-card-body">
+                            <div class="analyst-grid-v2" id="analystsList"></div>
+                        </div>
+                    </div>
+
+                    <details class="form-card collapsible" id="advancedSection">
+                        <summary class="form-card-head">
+                            <span class="form-card-num">4</span>
+                            <div>
+                                <h2 class="form-card-title">Advanced options</h2>
+                                <p class="form-card-sub">Temperature, debate rounds, checkpoint resume.</p>
+                            </div>
+                            <span class="form-card-chevron">›</span>
+                        </summary>
+                        <div class="form-card-body">
+                            <div class="form-group">
+                                <label for="temperature">Temperature (0.0 – 1.0)</label>
+                                <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7">
+                                <span class="form-hint">Value: <span id="tempValue">0.7</span></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="debateRounds">Debate rounds</label>
+                                <input type="number" id="debateRounds" min="1" max="5" value="2">
+                            </div>
+                            <label class="analyst-card-v2 checked" style="display:inline-flex;width:100%;" id="checkpointCard">
+                                <input type="checkbox" id="checkpointEnabled">
+                                <div class="analyst-body">
+                                    <div class="analyst-name">Enable checkpoint resume</div>
+                                    <div class="analyst-desc">Resume a partially completed analysis run.</div>
+                                </div>
+                                <div class="analyst-check-mark">✓</div>
+                            </label>
+                        </div>
+                    </details>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitBtn">
+                        <span class="spinner-inline hidden" id="spinner"></span>
+                        <span id="submitText">Start Analysis</span>
+                    </button>
+                </form>
+            </aside>
+
+            <!-- Output column -->
+            <div class="output-column">
+                <div id="emptyState" class="pipeline-card">
+                    <div class="stock-empty">
+                        <div class="stock-empty-icon" aria-hidden="true">📊</div>
+                        <h2>Ready to analyze</h2>
+                        <p>Configure your analysis on the left and click <strong>Start Analysis</strong>. Real-time agent updates will stream here.</p>
+                    </div>
+                </div>
+
+                <div id="analysisContent" class="hidden">
+                    <div class="pipeline-card">
+                        <div class="pipeline-header">
+                            <div>
+                                <h2 class="pipeline-title" id="progressTitle">Analysis Progress</h2>
+                                <p class="pipeline-status-text" id="progressStatus"></p>
+                            </div>
+                            <div class="pipeline-overall-progress">
+                                <div class="progress-track">
+                                    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                                </div>
+                                <span class="progress-pct" id="progressPercent">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="output-tabs-card">
+                        <div class="pane-head">
+                            <span class="pane-head-meta">Agent Activity</span>
+                            <span class="pane-head-meta" id="messageCount">0 messages</span>
+                        </div>
+                        <div class="message-feed-v2" id="messagesContainer"></div>
+                    </div>
+
+                    <section class="results-block hidden" id="resultsSection">
+                        <h2 class="form-card-title" style="margin-top:0.5rem;">Analysis Results</h2>
+                        <div id="resultsContainer"></div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const ANALYST_ICONS = {
+            market: "📊",
+            social: "💬",
+            news: "📰",
+            fundamentals: "📋",
+            macro: "🌍",
+            risk: "⚠️",
+        };
+
+        let appState = {
+            config: null,
+            currentAnalysisId: null,
+            ws: null,
+            messageCount: 0,
+        };
+
+        // ─── Theme ───
+        function initTheme() {
+            const saved = localStorage.getItem("jackson-stock-theme");
+            const themes = ["fresh", "fresh-dark", "terminal", "modern", "bloomberg"];
+            const theme = themes.includes(saved) ? saved : "fresh";
+            applyTheme(theme);
+
+            document.querySelectorAll(".theme-dot").forEach((dot) => {
+                dot.addEventListener("click", () => applyTheme(dot.dataset.theme));
+            });
+        }
+
+        function applyTheme(name) {
+            document.documentElement.dataset.theme = name;
+            document.querySelectorAll(".theme-dot").forEach((d) => {
+                d.classList.toggle("active", d.dataset.theme === name);
+            });
+            localStorage.setItem("jackson-stock-theme", name);
+        }
+
+        // ─── Init ───
+        document.addEventListener("DOMContentLoaded", async () => {
+            initTheme();
+
+            document.getElementById("analysisDate").value = new Date().toISOString().split("T")[0];
+            await loadConfig();
+
+            document.getElementById("analysisForm").addEventListener("submit", handleSubmit);
+            document.getElementById("temperature").addEventListener("input", (e) => {
+                document.getElementById("tempValue").textContent = e.target.value;
+            });
+
+            const checkpointCard = document.getElementById("checkpointCard");
+            const checkpointInput = document.getElementById("checkpointEnabled");
+            checkpointCard.addEventListener("click", (e) => {
+                if (e.target === checkpointInput) return;
+                e.preventDefault();
+                checkpointInput.checked = !checkpointInput.checked;
+                checkpointCard.classList.toggle("checked", checkpointInput.checked);
+            });
+            checkpointInput.addEventListener("change", () => {
+                checkpointCard.classList.toggle("checked", checkpointInput.checked);
+            });
+        });
+
+        function initAnalystCards() {
+            document.querySelectorAll(".analyst-card-v2").forEach((card) => {
+                card.addEventListener("click", () => {
+                    const checkbox = card.querySelector('input[type="checkbox"]');
+                    if (!checkbox || checkbox.id === "checkpointEnabled") return;
+                    checkbox.checked = !checkbox.checked;
+                    card.classList.toggle("checked", checkbox.checked);
+                    updateAnalystCount();
+                });
+            });
+            updateAnalystCount();
+        }
+
+        function updateAnalystCount() {
+            const total = document.querySelectorAll('#analystsList input[name="analysts"]').length;
+            const checked = document.querySelectorAll('#analystsList input[name="analysts"]:checked').length;
+            const badge = document.getElementById("analyst-count-badge");
+            if (badge) badge.textContent = `${checked}/${total}`;
+        }
+
+        async function loadConfig() {
+            try {
+                const response = await fetch("/api/config");
+                const data = await response.json();
+                appState.config = data;
+
+                const providerSelect = document.getElementById("llmProvider");
+                const keyStatus = data.provider_key_status || {};
+                Object.entries(data.providers).forEach(([key, name]) => {
+                    const option = document.createElement("option");
+                    option.value = key;
+                    const status = keyStatus[key];
+                    let badge = "";
+                    if (status) {
+                        if (!status.required) badge = " — no key needed";
+                        else badge = status.configured ? " ✓ key set" : " ✗ no key";
+                    }
+                    option.textContent = name + badge;
+                    providerSelect.appendChild(option);
+                });
+
+                const DEFAULT_ANALYSTS = ["market", "news"];
+                const analystsList = document.getElementById("analystsList");
+                data.analysts.forEach((analyst) => {
+                    const checked = DEFAULT_ANALYSTS.includes(analyst.id);
+                    const div = document.createElement("div");
+                    div.className = `analyst-card-v2${checked ? " checked" : ""}`;
+                    div.dataset.analyst = analyst.id;
+                    div.innerHTML = `
+                        <input type="checkbox" id="analyst_${analyst.id}" name="analysts" value="${analyst.id}" ${checked ? "checked" : ""}>
+                        <div class="analyst-icon-v2">${ANALYST_ICONS[analyst.id] || "🔍"}</div>
+                        <div class="analyst-body">
+                            <div class="analyst-name">${analyst.name}</div>
+                            <div class="analyst-desc">${analyst.description}</div>
+                        </div>
+                        <div class="analyst-check-mark">✓</div>
+                    `;
+                    analystsList.appendChild(div);
+                });
+
+                initAnalystCards();
+                providerSelect.addEventListener("change", updateModelsForProvider);
+                updateModelsForProvider();
+
+                if (data.default_config) {
+                    document.getElementById("temperature").value = data.default_config.temperature || 0.7;
+                    document.getElementById("debateRounds").value = 1;
+                    document.getElementById("tempValue").textContent = data.default_config.temperature || 0.7;
+                }
+
+                const defaultProvider = (data.default_config || {}).llm_provider || "";
+                const defaultHasKey = keyStatus[defaultProvider] &&
+                    (keyStatus[defaultProvider].configured || !keyStatus[defaultProvider].required);
+                if (defaultProvider && defaultHasKey) {
+                    providerSelect.value = defaultProvider;
+                } else {
+                    const firstConfigured = Object.keys(keyStatus).find(
+                        (p) => keyStatus[p].configured || !keyStatus[p].required
+                    );
+                    providerSelect.value = firstConfigured || defaultProvider || "";
+                }
+                updateModelsForProvider();
+            } catch (error) {
+                console.error("Failed to load config:", error);
+            }
+        }
+
+        function updateModelsForProvider() {
+            const provider = document.getElementById("llmProvider").value;
+            const models = appState.config.models_by_provider[provider] || [];
+            const deepModelSelect = document.getElementById("deepThinkModel");
+            const currentValue = deepModelSelect.value;
+
+            deepModelSelect.innerHTML = '<option value="">Auto (from ENV)</option>';
+            models.forEach((model) => {
+                const option = document.createElement("option");
+                option.value = model.id;
+                option.textContent = model.name;
+                deepModelSelect.appendChild(option);
+            });
+
+            if (currentValue && models.some((m) => m.id === currentValue)) {
+                deepModelSelect.value = currentValue;
+            }
+        }
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+
+            const ticker = document.getElementById("ticker").value.trim().toUpperCase();
+            const date = document.getElementById("analysisDate").value;
+            const llmProvider = document.getElementById("llmProvider").value;
+            const deepThinkModel = document.getElementById("deepThinkModel").value;
+            const temperature = parseFloat(document.getElementById("temperature").value);
+            const debateRounds = parseInt(document.getElementById("debateRounds").value, 10);
+            const checkpointEnabled = document.getElementById("checkpointEnabled").checked;
+            const analysts = Array.from(document.querySelectorAll('input[name="analysts"]:checked')).map((el) => el.value);
+
+            if (!ticker || !date) {
+                alert("Please fill in all required fields");
+                return;
+            }
+            if (analysts.length === 0) {
+                alert("Please select at least one analyst");
+                return;
+            }
+
+            const config = { temperature, max_debate_rounds: debateRounds, checkpoint_enabled: checkpointEnabled };
+            if (llmProvider) config.llm_provider = llmProvider;
+            if (deepThinkModel) config.deep_think_llm = deepThinkModel;
+
+            const submitBtn = document.getElementById("submitBtn");
+            submitBtn.disabled = true;
+            document.getElementById("spinner").classList.remove("hidden");
+
+            try {
+                const response = await fetch("/api/analyze/start", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ticker, date, config, analysts }),
+                });
+
+                if (!response.ok) throw new Error(await response.text());
+
+                const result = await response.json();
+                appState.currentAnalysisId = result.analysis_id;
+                showAnalysisView(ticker, date);
+                connectWebSocket();
+            } catch (error) {
+                alert(`Error starting analysis: ${error.message}`);
+                submitBtn.disabled = false;
+                document.getElementById("spinner").classList.add("hidden");
+            }
+        }
+
+        function showAnalysisView(ticker, date) {
+            document.getElementById("emptyState").classList.add("hidden");
+            document.getElementById("analysisContent").classList.remove("hidden");
+            document.getElementById("progressTitle").textContent = `${ticker} — ${date}`;
+            document.getElementById("messagesContainer").innerHTML = "";
+            document.getElementById("resultsSection").classList.add("hidden");
+            appState.messageCount = 0;
+            updateMessageCount();
+        }
+
+        function updateMessageCount() {
+            document.getElementById("messageCount").textContent =
+                `${appState.messageCount} message${appState.messageCount === 1 ? "" : "s"}`;
+        }
+
+        function addMessage(level, content) {
+            const container = document.getElementById("messagesContainer");
+            const entry = document.createElement("div");
+            entry.className = `feed-entry level-${level}`;
+
+            const time = new Date().toLocaleTimeString();
+            entry.innerHTML = `
+                <span class="feed-time">${time}</span>
+                <span class="feed-kind ${level}">${level}</span>
+                <span class="feed-content">${escapeHtml(content)}</span>
+            `;
+
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+            appState.messageCount++;
+            updateMessageCount();
+        }
+
+        function updateProgress(progress, status) {
+            document.getElementById("progressFill").style.width = progress + "%";
+            document.getElementById("progressPercent").textContent = progress + "%";
+
+            const statusEl = document.getElementById("progressStatus");
+            if (status === "completed") statusEl.textContent = "✓ Completed";
+            else if (status === "failed") statusEl.textContent = "✕ Failed";
+            else if (status === "running") statusEl.textContent = "⟳ Running…";
+        }
+
+        function displayResults(result, error, proposedOrder, orderResult) {
+            const resultsSection = document.getElementById("resultsSection");
+            const resultsContainer = document.getElementById("resultsContainer");
+            resultsContainer.innerHTML = "";
+
+            if (error) {
+                resultsContainer.innerHTML = `
+                    <div class="result-panel error">
+                        <h3>Analysis Failed</h3>
+                        <p>${escapeHtml(error)}</p>
+                    </div>
+                `;
+            } else if (result) {
+                const rating = result.rating || result.decision || "—";
+                resultsContainer.innerHTML = `
+                    <div class="decision-card">
+                        <div class="decision-icon">✓</div>
+                        <div class="decision-body">
+                            <div class="decision-label">Trading Decision</div>
+                            <div class="decision-text">
+                                <p><strong>Ticker:</strong> ${escapeHtml(result.ticker)}</p>
+                                <p><strong>Date:</strong> ${escapeHtml(result.date)}</p>
+                                <p><strong>Rating:</strong> ${escapeHtml(String(rating))}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                renderExecutionPanel(resultsContainer, result, proposedOrder, orderResult);
+            }
+
+            resultsSection.classList.remove("hidden");
+            document.getElementById("submitBtn").disabled = false;
+            document.getElementById("spinner").classList.add("hidden");
+        }
+
+        function renderExecutionPanel(container, result, proposedOrder, orderResult) {
+            if (orderResult) {
+                const div = document.createElement("div");
+                div.className = "result-panel success";
+                div.innerHTML = `
+                    <h3>Order Placed</h3>
+                    <p><strong>${escapeHtml(orderResult.side.toUpperCase())} ${escapeHtml(orderResult.symbol)}</strong>
+                       — status: ${escapeHtml(String(orderResult.status))}</p>
+                    <p>Order ID: ${escapeHtml(String(orderResult.id))}</p>
+                `;
+                container.appendChild(div);
+                return;
+            }
+
+            if (!proposedOrder) {
+                if ((result.action || "hold").toLowerCase() === "hold") {
+                    const div = document.createElement("div");
+                    div.className = "result-panel";
+                    div.innerHTML = `<h3>No Trade</h3><p>The decision is Hold — no order proposed.</p>`;
+                    container.appendChild(div);
+                }
+                return;
+            }
+
+            const side = proposedOrder.side.toUpperCase();
+            const mode = proposedOrder.mode || "live";
+            const div = document.createElement("div");
+            div.className = `result-panel ${side === "BUY" ? "buy" : "sell"}`;
+            div.innerHTML = `
+                <h3>${side === "BUY" ? "🟢" : "🔴"} Proposed Order — confirmation required</h3>
+                <p>
+                    <strong>${side} ${escapeHtml(proposedOrder.symbol)}</strong>
+                    (rating: ${escapeHtml(proposedOrder.rating)})
+                    <span class="badge-mode ${mode}">${mode.toUpperCase()}</span>
+                </p>
+                <div class="form-group" style="max-width:260px;margin-top:0.75rem;">
+                    <label for="orderNotional">Order amount (USD)</label>
+                    <input type="number" id="orderNotional" min="1" step="1" value="100">
+                </div>
+                <button class="btn btn-primary" id="executeBtn" style="margin-top:0.75rem;">
+                    <span class="spinner-inline hidden" id="executeSpinner"></span>
+                    <span id="executeBtnText">Approve &amp; place ${side} order</span>
+                </button>
+                <p class="execute-disclaimer">
+                    ${mode === "live"
+                        ? "⚠ This places a REAL order with real money on your Alpaca account."
+                        : "Paper account — no real money at risk."}
+                </p>
+                <div id="executeResult" style="margin-top:0.5rem;"></div>
+            `;
+            container.appendChild(div);
+            document.getElementById("executeBtn").addEventListener("click", () => executeOrder(side));
+        }
+
+        async function executeOrder(side) {
+            const btn = document.getElementById("executeBtn");
+            const spinner = document.getElementById("executeSpinner");
+            const resultEl = document.getElementById("executeResult");
+            const notional = parseFloat(document.getElementById("orderNotional").value);
+
+            if (!notional || notional <= 0) {
+                resultEl.innerHTML = `<span class="text-error">Enter a valid USD amount.</span>`;
+                return;
+            }
+            if (side === "BUY" || side === "SELL") {
+                if (!confirm(`Confirm: place a ${side} order for $${notional}? This is a real-money action.`)) {
+                    return;
+                }
+            }
+
+            btn.disabled = true;
+            spinner.classList.remove("hidden");
+            try {
+                const resp = await fetch(`/api/analyze/${appState.currentAnalysisId}/execute`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ notional }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.detail || "Order failed");
+
+                resultEl.innerHTML = `<span class="text-success">
+                    Order ${escapeHtml(String(data.order.status))} —
+                    ${escapeHtml(data.order.side.toUpperCase())} ${escapeHtml(data.order.symbol)}
+                    (id ${escapeHtml(String(data.order.id))})</span>`;
+                addMessage("success", `Order placed: ${data.order.side.toUpperCase()} ${data.order.symbol}`);
+                btn.style.display = "none";
+            } catch (e) {
+                resultEl.innerHTML = `<span class="text-error">${escapeHtml(e.message)}</span>`;
+                btn.disabled = false;
+                spinner.classList.add("hidden");
+            }
+        }
+
+        function connectWebSocket() {
+            if (!appState.currentAnalysisId) return;
+
+            const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+            const wsUrl = `${protocol}//${window.location.host}/ws/analyze/${appState.currentAnalysisId}`;
+            appState.ws = new WebSocket(wsUrl);
+
+            appState.ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                switch (data.type) {
+                    case "status":
+                        updateProgress(10, "running");
+                        addMessage("info", `Starting analysis for ${data.data.ticker}…`);
+                        break;
+                    case "message":
+                        addMessage(data.data.level, data.data.content);
+                        break;
+                    case "progress":
+                        updateProgress(data.data.progress, data.data.status);
+                        break;
+                    case "complete":
+                        appState.ws.close();
+                        updateProgress(data.data.status === "completed" ? 100 : 0, data.data.status);
+                        displayResults(data.data.result, data.data.error, data.data.proposed_order, data.data.order_result);
+                        break;
+                }
+            };
+
+            appState.ws.onerror = () => addMessage("error", "Connection error — refresh page to retry");
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
